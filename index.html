@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Be My Valentine 💘</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fbc2eb, #a18cd1);
+  background-size: 400% 400%;
+  animation: bgMove 12s ease infinite;
+  font-family: "Poppins", sans-serif;
+  overflow: hidden;
+}
+
+@keyframes bgMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.card {
+  width: min(92%, 420px);
+  padding: 40px 30px 45px;
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(18px);
+  border-radius: 28px;
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+  transition: all 0.5s ease;
+}
+
+.emoji {
+  font-size: 65px;
+  margin-bottom: 12px;
+  animation: heartbeat 1.8s infinite;
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+h2 {
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  color: #4a1c2f;
+  margin-bottom: 30px;
+}
+
+.buttons {
+  position: relative;
+  height: 80px;
+}
+
+button {
+  position: absolute;
+  padding: 14px 36px;
+  border-radius: 40px;
+  border: none;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(.17,.67,.83,.67);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+#yes {
+  left: 15%;
+  background: linear-gradient(135deg, #ff4d6d, #ff758f);
+  color: white;
+}
+
+#yes:hover { transform: translateY(-3px); }
+
+#no {
+  left: 55%;
+  background: white;
+  color: #777;
+}
+
+.hint {
+  margin-top: 28px;
+  font-size: 13px;
+  color: #6b6b6b;
+  font-style: italic;
+}
+
+/* Celebration Screen */
+.celebration {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, #ff4d6d, #ff9a9e);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+  z-index: 9999;
+}
+
+.celebration.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.celebration img {
+  width: min(90%, 420px);
+  border-radius: 24px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+  animation: popIn 0.6s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.celebration h1 {
+  margin-top: 25px;
+  font-family: "Playfair Display", serif;
+  color: white;
+  font-size: 34px;
+  text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <div class="emoji">🐱❤️</div>
+  <h2>Bhoomi,<br>will you be my Valentine?</h2>
+
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙈</button>
+  </div>
+
+  <div class="hint">Some love stories don’t allow “no” ✨</div>
+</div>
+
+<div class="celebration" id="celebration">
+  <img src="tenor.gif" alt="Front Hug">
+  <h1>YAYYY!! 💕<br>Love u babee my bhoomiiiii 🤗</h1>
+</div>
+
+<audio id="hoverSound" src="https://assets.mixkit.co/sfx/preview/mixkit-cartoon-voice-laugh-343.mp3"></audio>
+<audio id="yesSound" src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3"></audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const hoverSound = document.getElementById("hoverSound");
+const yesSound = document.getElementById("yesSound");
+
+let posX = 0;
+let posY = 0;
+
+noBtn.style.position = "fixed";
+noBtn.style.left = "55%";
+noBtn.style.top = "60%";
+noBtn.style.transform = "translate(-50%, -50%)";
+noBtn.style.transition = "transform 0.35s cubic-bezier(.17,.67,.83,.67)";
+
+function showNiceTry(x, y) {
+  const text = document.createElement("div");
+  text.innerText = "Nice try 😜";
+  text.style.position = "fixed";
+  text.style.left = x + "px";
+  text.style.top = y - 30 + "px";
+  text.style.fontSize = "14px";
+  text.style.fontWeight = "500";
+  text.style.color = "#ff4d6d";
+  text.style.opacity = "0";
+  text.style.transition = "all 0.4s ease";
+  text.style.pointerEvents = "none";
+  document.body.appendChild(text);
+
+  requestAnimationFrame(() => {
+    text.style.opacity = "1";
+    text.style.transform = "translateY(-10px)";
+  });
+
+  setTimeout(() => {
+    text.style.opacity = "0";
+    text.style.transform = "translateY(-25px)";
+  }, 500);
+
+  setTimeout(() => text.remove(), 900);
+}
+
+document.addEventListener("mousemove", (e) => {
+  const rect = noBtn.getBoundingClientRect();
+  const dx = rect.left + rect.width/2 - e.clientX;
+  const dy = rect.top + rect.height/2 - e.clientY;
+  const distance = Math.sqrt(dx*dx + dy*dy);
+
+  if (distance < 110) {
+    hoverSound.currentTime = 0;
+    hoverSound.play();
+
+    showNiceTry(rect.left + rect.width/2, rect.top);
+
+    const angle = Math.atan2(dy, dx);
+    const moveDistance = 160;
+
+    posX += Math.cos(angle) * moveDistance;
+    posY += Math.sin(angle) * moveDistance;
+
+    const padding = 15;
+    const maxX = window.innerWidth - rect.width - padding;
+    const maxY = window.innerHeight - rect.height - padding;
+
+    const currentLeft = rect.left + posX;
+    const currentTop = rect.top + posY;
+
+    if (currentLeft < padding) posX += padding - currentLeft;
+    if (currentLeft > maxX) posX -= currentLeft - maxX;
+    if (currentTop < padding) posY += padding - currentTop;
+    if (currentTop > maxY) posY -= currentTop - maxY;
+
+    noBtn.style.transform = `translate(${posX}px, ${posY}px)`;
+  }
+});
+
+yesBtn.addEventListener("click", () => {
+  yesSound.play();
+
+  confetti({
+    particleCount: 300,
+    spread: 150,
+    origin: { y: 0.6 }
+  });
+
+  const celebration = document.getElementById("celebration");
+  const card = document.querySelector(".card");
+
+  setTimeout(() => {
+    card.style.opacity = "0";
+    card.style.transform = "scale(0.9)";
+  }, 200);
+
+  setTimeout(() => {
+    celebration.classList.add("show");
+  }, 500);
+});
+</script>
+
+</body>
+</html>
